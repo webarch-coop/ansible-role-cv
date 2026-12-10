@@ -1,4 +1,4 @@
-# Copyright 2021-2025 Chris Croome
+# Copyright 2021-2026 Chris Croome
 #
 # This file is part of the Webarchitects cv, the CiviCRM command line interface Ansible role.
 #
@@ -19,10 +19,12 @@ variables:
   ANSIBLE_REMOTE_TMP: "/tmp"
   ANSIBLE_ROLES_PATH: "${CI_PROJECT_DIR}/..:~/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles"
   ANSIBLE_SHELL_ALLOW_WORLD_READABLE_TEMP: "1"
-  DEBIAN_FRONTEND: "noninteractive"
-  MOLECULE_VERBOSITY: "0"
+  DEBIAN_FRONTEND: noninteractive
+  MOLECULE_VERBOSITY: "1"
+  PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
   PRE_COMMIT_COLOR: always
   PY_COLORS: "1"
+  USER: "root"
 before_script:
   - whoami
   - pwd
@@ -34,26 +36,28 @@ before_script:
   - yamllint --version
   - which molecule
   - molecule --version
+  - apt update
+  - apt install php-cli -y
 stages:
   - bookworm
   - trixie
   - noble
 bookworm:
-  image: registry.git.coop/webarch/containers/images/bookworm:20250916
+  image: registry.git.coop/webarch/containers/images/bookworm:20261202
   stage: bookworm
   script:
     - pre-commit install
     - pre-commit run --all-files
     - molecule test
 trixie:
-  image: registry.git.coop/webarch/containers/images/trixie:20250916
+  image: registry.git.coop/webarch/containers/images/trixie:20261202
   stage: trixie
   script:
     - pre-commit install
     - pre-commit run --all-files
     - molecule test
 noble:
-  image: registry.git.coop/webarch/containers/images/noble:20250916
+  image: registry.git.coop/webarch/containers/images/noble:20261202
   stage: noble
   script:
     - pre-commit install

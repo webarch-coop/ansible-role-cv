@@ -1,4 +1,4 @@
-# Copyright 2021-2025 Chris Croome
+# Copyright 2021-2026 Chris Croome
 #
 # This file is part of the Webarchitects cv, the CiviCRM command line interface Ansible role.
 #
@@ -16,6 +16,5 @@ cv_group: "{{ cv_owner }}"
 cv_owner: root
 cv_pkgs_present:
   - bash-completion
-  - php-cli
 cv_verify: true
 ...

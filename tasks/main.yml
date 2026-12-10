@@ -1,4 +1,4 @@
-# Copyright 2021-2025 Chris Croome
+# Copyright 2021-2026 Chris Croome
 #
 # This file is part of the Webarchitects cv, the CiviCRM command line interface Ansible role.
 #
@@ -21,6 +21,19 @@
     - name: Include cv verify variables tasks
       ansible.builtin.include_tasks: verify.yml
       when: cv_verify | bool
+
+    - name: Check which php
+      ansible.builtin.command:
+        cmd: which php
+      check_mode: false
+      changed_when: false
+      register: cv_which_php
+      failed_when: cv_which_php.rc is not ansible.builtin.regex('^0|1$')
+
+    - name: PHP is required
+      ansible.builtin.fail:
+        msg: This role requires php-cli to be installed before it is run.
+      when: cv_which_php.rc == 1
 
     - name: Packages present when root
       ansible.builtin.apt:
@@ -75,7 +88,8 @@
       block:
 
         - name: Check downloaded version of cv
-          ansible.builtin.command: "php {{ cv_download_dir }}/cv.phar --no-ansi --version"
+          ansible.builtin.command:
+            cmd: "php {{ cv_download_dir }}/cv.phar --no-ansi --version"
           check_mode: false
           changed_when: false
           register: cv_download_version_check
@@ -112,7 +126,8 @@
       block:
 
         - name: Installed version of cv
-          ansible.builtin.command: "php {{ cv_bin }}/cv --no-ansi --version"
+          ansible.builtin.command:
+            cmd: "php {{ cv_bin }}/cv --no-ansi --version"
           check_mode: false
           changed_when: false
           register: cv_installed_version_check
@@ -156,7 +171,8 @@
         (cv_installed_version is version(cv_download_version, '<')))
 
     - name: Run which bash
-      ansible.builtin.command: which bash
+      ansible.builtin.command:
+        cmd: which bash
       check_mode: false
       changed_when: false
       register: cv_which_bash
